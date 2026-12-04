@@ -1,0 +1,30 @@
+import unreal,pathlib,math,json
+r=pathlib.Path(unreal.Paths.project_dir());sub=unreal.get_editor_subsystem(unreal.EditorActorSubsystem);lib=unreal.MaterialEditingLibrary;cube=unreal.load_asset('/Engine/MapTemplates/Sky/DaylightAmbientCubemap')
+for a in sub.get_all_level_actors():
+ if isinstance(a,unreal.DirectionalLight):
+  a.set_actor_rotation(unreal.Rotator(pitch=-25,yaw=-65),False);c=a.get_component_by_class(unreal.DirectionalLightComponent);c.set_mobility(unreal.ComponentMobility.MOVABLE);c.set_editor_property('intensity',7);c.set_editor_property('use_temperature',False);c.set_editor_property('light_color',unreal.Color(255,235,205,255))
+ if isinstance(a,unreal.SkyLight):
+  c=a.get_component_by_class(unreal.SkyLightComponent);c.set_editor_property('source_type',unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP);c.set_editor_property('cubemap',cube);c.set_editor_property('intensity',1.3);c.set_editor_property('light_color',unreal.Color(255,255,255,255))
+ if isinstance(a,unreal.SkyAtmosphere):a.get_component_by_class(unreal.SkyAtmosphereComponent).set_editor_property('sky_luminance_factor',unreal.LinearColor(.85,.9,1))
+ if isinstance(a,unreal.ExponentialHeightFog):
+  c=a.get_component_by_class(unreal.ExponentialHeightFogComponent);c.set_editor_property('fog_density',.003);c.set_editor_property('start_distance',3000.0)
+ if isinstance(a,unreal.PostProcessVolume):
+  s=a.get_editor_property('settings')
+  for k,v in [('auto_exposure_bias',.25),('ambient_cubemap_intensity',.42),('ambient_cubemap_tint',unreal.LinearColor(1,.98,.92)),('color_saturation',unreal.Vector4(.95,.95,.95,.95)),('color_gamma',unreal.Vector4(1,1,1,1.1)),('color_gain',unreal.Vector4(1,1,1,1.1)),('vignette_intensity',.15)]:s.set_editor_property('override_'+k,True);s.set_editor_property(k,v)
+  a.set_editor_property('settings',s)
+# Detailed Fab/MOUT lanterns, preserving the road clearance.
+for a in list(sub.get_all_level_actors()):
+ if any(str(t) in ['AR_DuskLampProp','AR_DuskLantern','AR_DuskBulb'] for t in a.tags):sub.destroy_actor(a)
+folder='/Game/ArabianRunner/Materials';mat=unreal.load_asset(folder+'/M_DuskLampFlame') or unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_DuskLampFlame',folder,unreal.Material,unreal.MaterialFactoryNew());lib.delete_all_material_expressions(mat);mat.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+c=lib.create_material_expression(mat,unreal.MaterialExpressionConstant3Vector,-300,0);c.constant=unreal.LinearColor(1,.3,.035);power=lib.create_material_expression(mat,unreal.MaterialExpressionScalarParameter,-300,150);power.set_editor_property('parameter_name','LampPower');power.set_editor_property('default_value',0.0);mul=lib.create_material_expression(mat,unreal.MaterialExpressionMultiply,0,0);lib.connect_material_expressions(c,'',mul,'A');lib.connect_material_expressions(power,'',mul,'B');lib.connect_material_property(mul,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR);lib.recompile_material(mat);unreal.EditorAssetLibrary.save_loaded_asset(mat,only_if_is_dirty=False)
+mesh=unreal.load_asset('/Game/MOUT_Arabian/Meshes/Props/HangingLamps/SM_HangingLamp_Standing_01a');b=mesh.get_bounds();scale=260/(b.box_extent.z*2)
+def ground(x,y):
+ w=1-math.exp(-max(0,abs(y)-550)**2/6500000);return w*(310+180*math.sin(x/4100+y/3200)+150*math.sin(y/2000-x/6300)+90*math.cos(x/1800+y/2600))+3*math.sin(x/250)*math.exp(-abs(y)/700)
+for i in range(12):
+ for side in [-1,1]:
+  x=1400+i*3900;y=side*900;z=ground(x,y);a=sub.spawn_actor_from_class(unreal.StaticMeshActor,unreal.Vector(x,y,z-(b.origin.z-b.box_extent.z)*scale));a.set_actor_label('Caravan dusk lantern %d %d'%(i,side));a.tags=['AR_DuskLampProp','AR_LoopScenery'];a.set_folder_path('Arabian World/Dusk Lanterns');a.static_mesh_component.set_static_mesh(mesh);a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE);a.set_actor_scale3d(unreal.Vector(scale,scale,scale));a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+  loc=unreal.Vector(x,y,z+220);light=sub.spawn_actor_from_class(unreal.PointLight,loc);light.set_actor_label('Dusk lantern light');light.tags=['AR_DuskLantern'];light.set_folder_path('Arabian World/Dusk Lanterns');lc=light.get_component_by_class(unreal.PointLightComponent);lc.set_mobility(unreal.ComponentMobility.MOVABLE);lc.set_editor_property('intensity',0);lc.set_editor_property('attenuation_radius',2400.0);lc.set_editor_property('light_color',unreal.Color(255,151,65,255));lc.set_editor_property('cast_shadows',False);light.attach_to_actor(a,'',unreal.AttachmentRule.KEEP_WORLD,unreal.AttachmentRule.KEEP_WORLD,unreal.AttachmentRule.KEEP_WORLD,False)
+  bulb=sub.spawn_actor_from_class(unreal.StaticMeshActor,loc);bulb.set_actor_label('Dusk lantern flame');bulb.tags=['AR_DuskBulb'];bulb.set_folder_path('Arabian World/Dusk Lanterns');bulb.static_mesh_component.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Sphere'));bulb.static_mesh_component.set_material(0,mat);bulb.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE);bulb.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION);bulb.set_actor_scale3d(unreal.Vector(.12,.12,.24));bulb.attach_to_actor(a,'',unreal.AttachmentRule.KEEP_WORLD,unreal.AttachmentRule.KEEP_WORLD,unreal.AttachmentRule.KEEP_WORLD,False)
+for name in ['JinnBreath','JinnLunge','FearPulse']:
+ t=unreal.AssetImportTask();t.filename=str(r.parent/'SourceAssets/Audio'/(name+'.wav'));t.destination_path='/Game/ArabianRunner/Audio';t.automated=True;t.save=True;t.replace_existing=True;unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t]);sound=unreal.load_asset('/Game/ArabianRunner/Audio/'+name);sound.set_editor_property('looping',name!='JinnLunge');unreal.EditorAssetLibrary.save_loaded_asset(sound,only_if_is_dirty=False)
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level();AR_RESULT={'bright_start_saved':True,'progressive_lanterns':24,'audio_imported':3};(r/'Saved/ProgressiveDuskSetup.json').write_text(json.dumps(AR_RESULT))

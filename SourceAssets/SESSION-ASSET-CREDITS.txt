@@ -1,0 +1,5 @@
+Monster by Khornes — acquired from the user's Fab library.
+Original background score EerieDesertScore: original synthesis created for Arabian Runner; no external recordings.
+Original desert ambience and gameplay sounds: original synthesis created for Arabian Runner.
+`nDesertChaseSuspense.wav: original synthesized 144 BPM Hijaz chase score, authored locally; no external recordings.
+JinnBreath.wav and JinnLunge.wav: original locally synthesized breathing and growl effects; no external recordings.
