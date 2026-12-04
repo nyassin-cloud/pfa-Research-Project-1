@@ -1,0 +1,81 @@
+{
+    "FileVersion":  3,
+    "EngineAssociation":  "5.8",
+    "Category":  "Games",
+    "Description":  "Arabian Runner native Unreal rebuild. Production character and environment assets are still being assembled.",
+    "Plugins":  [
+                    {
+                        "Name":  "PythonScriptPlugin",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "EditorScriptingUtilities",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "MetaHumanCharacter",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "Niagara",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "EnhancedInput",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ModelContextProtocol",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "EditorToolset",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ],
+                        "Name":  "GeometryScripting"
+                    },
+                    {
+                        "Enabled":  true,
+                        "Name":  "RigLogic"
+                    },
+                    {
+                        "Enabled":  true,
+                        "Name":  "HairStrands"
+                    },
+                    {
+                        "Enabled":  true,
+                        "Name":  "ControlRig"
+                    },
+                    {
+                        "Enabled":  true,
+                        "Name":  "IKRig"
+                    }
+                ],
+    "Modules":  [
+                    {
+                        "Name":  "ArabianRunner",
+                        "Type":  "Runtime",
+                        "LoadingPhase":  "Default"
+                    }
+                ]
+}
